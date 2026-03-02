@@ -1,0 +1,159 @@
+Build a full mobile-first web app called SafeVault.
+
+Tech stack:
+- Next.js (latest version)
+- Tailwind CSS
+- Firebase (Auth + Firestore + Storage)
+- OpenAI API integration
+- Node.js API routes
+
+This is a hackathon MVP focused on functionality and clean UI.
+
+Core concept:
+SafeVault is a privacy-first safety journal disguised as a calculator. It helps users document relationship incidents and analyze patterns using AI.
+
+IMPORTANT:
+- Do NOT use facial recognition.
+- Do NOT access external databases.
+- Do NOT auto-report to authorities.
+- Only analyze user-submitted content.
+
+---------------------------------------
+FEATURE 1: Calculator Disguise (Landing Page)
+---------------------------------------
+
+When the app opens:
+- It must look exactly like a normal calculator.
+- It must function fully as a calculator (+ - × ÷).
+- No branding.
+- No visible navigation.
+
+Secret Unlock Logic:
+- If user types a secret PIN (e.g., 2025) followed by "="
+- Redirect to /vault
+- If incorrect, continue calculating normally.
+- No error message.
+
+---------------------------------------
+FEATURE 2: Authentication
+---------------------------------------
+
+Inside /vault:
+- Require login or register (email + password using Firebase Auth).
+- Protect all vault routes.
+- Each user can only access their own data.
+
+---------------------------------------
+FEATURE 3: Dashboard
+---------------------------------------
+
+Mobile-first clean UI with sections:
+
+- Journal Entries
+- Upload Evidence
+- AI Analysis
+- Trusted Contact
+- Settings
+- Quick Exit button (top right corner)
+
+Quick Exit:
+- Instantly return to calculator page.
+- No confirmation.
+
+---------------------------------------
+FEATURE 4: Journal Entries
+---------------------------------------
+
+User can:
+- Create text journal entries.
+- Auto-save timestamp.
+- Edit and delete entries.
+
+Store in Firestore under the user ID.
+
+---------------------------------------
+FEATURE 5: Evidence Upload
+---------------------------------------
+
+Allow:
+- Image upload
+- Audio upload
+- Text file upload
+
+Store files in Firebase Storage.
+Save file metadata in Firestore.
+
+---------------------------------------
+FEATURE 6: AI Pattern Analyzer
+---------------------------------------
+
+Add a button: "Analyze My Entries"
+
+When clicked:
+- Fetch last 10 journal entries.
+- Send combined text to OpenAI API.
+
+Use this system prompt:
+
+"You are a trauma-aware relationship safety assistant. Analyze the provided journal entries for patterns such as gaslighting, emotional manipulation, blame shifting, financial control, isolation attempts, and escalation of aggression.
+
+Do NOT diagnose. Do NOT accuse. Be neutral and factual.
+
+Respond in this structure:
+1. Detected Patterns (bullet points)
+2. Frequency Observations
+3. Escalation Trend (Low / Moderate / Increasing)
+4. Suggested Reflection Questions (3 questions)
+5. Reminder that this tool does not replace professional help."
+
+Display results in clean styled cards.
+
+---------------------------------------
+FEATURE 7: Trusted Contact (Hackathon Simulation)
+---------------------------------------
+
+User can:
+- Add trusted contact email.
+- Set inactivity period (number input).
+
+For MVP:
+Add a button:
+"Simulate Inactivity Trigger"
+
+When clicked:
+- Send email to trusted contact (can simulate if email setup is complex).
+- Include selected journal entries in email body.
+
+---------------------------------------
+UI DESIGN REQUIREMENTS
+---------------------------------------
+
+- Minimal and clean
+- Soft neutral tones (lavender / gray)
+- Rounded cards
+- Fully responsive
+- Smooth transitions
+- No aggressive red colors
+- No visible branding in calculator mode
+
+---------------------------------------
+SECURITY REQUIREMENTS
+---------------------------------------
+
+- Protect vault routes using Firebase Auth.
+- Users can only access their own Firestore data.
+- Use environment variables for API keys.
+- Clearly comment where secrets should be added.
+
+---------------------------------------
+DELIVERABLE
+---------------------------------------
+
+Generate:
+- Full project file structure
+- All necessary code files
+- Setup instructions
+- Instructions for adding Firebase and OpenAI keys
+- Instructions for running locally and deploying
+
+Focus on clean, readable, well-structured code suitable for a hackathon demo.
