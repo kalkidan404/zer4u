@@ -12,6 +12,9 @@ export const journalEntries = pgTable("journal_entries", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull().references(() => users.id),
   content: text("content").notNull(),
+  analysis: text("analysis"),
+  riskScore: integer("risk_score"),
+  riskLevel: text("risk_level"), // "Low", "Moderate", "High"
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

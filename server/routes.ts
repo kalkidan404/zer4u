@@ -41,7 +41,45 @@ export async function registerRoutes(
     const userId = req.user.claims.sub;
     try {
       const input = api.journal.create.input.parse(req.body);
-      const entry = await storage.createJournalEntry(userId, input);
+      
+      // Real-time analysis
+      let analysisResult = { analysis: "", riskScore: 0, riskLevel: "Low" };
+      try {
+        const aiResponse = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            { 
+              role: "system", 
+              content: "You are a safety assistant. Analyze the journal entry for safety risks. Provide a risk score from 1 to 10 and a risk level (Low, Moderate, High). Also provide a brief analysis (max 2 sentences). Respond in JSON format: { \"analysis\": \"...\", \"riskScore\": 5, \"riskLevel\": \"Moderate\" }" 
+            },
+            { role: "user", content: input.content }
+          ],
+          response_format: { type: "json_object" }
+        });
+        const content = aiResponse.choices[0]?.message?.content;
+        if (content) {
+          analysisResult = JSON.parse(content);
+        }
+      } catch (aiErr) {
+        console.error("AI Analysis failed:", aiErr);
+      }
+
+      const entry = await storage.createJournalEntry(userId, { 
+        ...input, 
+        analysis: analysisResult.analysis,
+        riskScore: analysisResult.riskScore,
+        riskLevel: analysisResult.riskLevel
+      });
+
+      // Safety action if threshold met
+      if (analysisResult.riskScore >= 8) {
+        const contact = await storage.getTrustedContact(userId);
+        if (contact) {
+          console.log(`[SAFETY ALERT] High risk detected for user ${userId}. Simulating alert to ${contact.email}`);
+          // In a real app, send an actual email/SMS here
+        }
+      }
+
       res.status(201).json(entry);
     } catch (err) {
       if (err instanceof z.ZodError) {

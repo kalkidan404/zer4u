@@ -15,8 +15,8 @@ import { eq, and, desc } from "drizzle-orm";
 export interface IStorage {
   getJournalEntries(userId: string): Promise<JournalEntry[]>;
   getJournalEntry(userId: string, id: number): Promise<JournalEntry | undefined>;
-  createJournalEntry(userId: string, entry: InsertJournalEntry): Promise<JournalEntry>;
-  updateJournalEntry(userId: string, id: number, entry: Partial<InsertJournalEntry>): Promise<JournalEntry | undefined>;
+  createJournalEntry(userId: string, entry: InsertJournalEntry & { analysis?: string, riskScore?: number, riskLevel?: string }): Promise<JournalEntry>;
+  updateJournalEntry(userId: string, id: number, entry: Partial<JournalEntry>): Promise<JournalEntry | undefined>;
   deleteJournalEntry(userId: string, id: number): Promise<void>;
 
   getEvidenceFiles(userId: string): Promise<EvidenceFile[]>;
@@ -36,12 +36,12 @@ export class DatabaseStorage implements IStorage {
     return entry;
   }
 
-  async createJournalEntry(userId: string, entry: InsertJournalEntry): Promise<JournalEntry> {
+  async createJournalEntry(userId: string, entry: InsertJournalEntry & { analysis?: string, riskScore?: number, riskLevel?: string }): Promise<JournalEntry> {
     const [newEntry] = await db.insert(journalEntries).values({ ...entry, userId }).returning();
     return newEntry;
   }
 
-  async updateJournalEntry(userId: string, id: number, entry: Partial<InsertJournalEntry>): Promise<JournalEntry | undefined> {
+  async updateJournalEntry(userId: string, id: number, entry: Partial<JournalEntry>): Promise<JournalEntry | undefined> {
     const [updated] = await db.update(journalEntries)
       .set({ ...entry, updatedAt: new Date() })
       .where(and(eq(journalEntries.userId, userId), eq(journalEntries.id, id)))
